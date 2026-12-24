@@ -6,8 +6,8 @@
   "public_repos_total": 19,
   "total_stars": 20,
   "total_forks": 3,
-  "contributions_total": 198,
-  "commit_count": 89,
+  "contributions_total": 197,
+  "commit_count": 88,
   "pr_count": 46,
   "monthly_counts": [
     {
@@ -80,7 +80,7 @@
       "ym": "2026-12",
       "label": "D",
       "month": "DEC 2026",
-      "count": 3
+      "count": 2
     }
   ],
   "languages": [
