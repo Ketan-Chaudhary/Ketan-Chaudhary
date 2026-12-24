@@ -1,0 +1,159 @@
+{
+  "username": "Ketan-Chaudhary",
+  "updated": "2026-12-24",
+  "public_repos_owned": 46,
+  "public_repos_forks": 4,
+  "public_repos_total": 50,
+  "total_stars": 95,
+  "total_forks": 5,
+  "contributions_total": 199,
+  "commit_count": 88,
+  "pr_count": 46,
+  "monthly_counts": [
+    {
+      "ym": "2026-01",
+      "label": "J",
+      "month": "JAN 2026",
+      "count": 44
+    },
+    {
+      "ym": "2026-02",
+      "label": "F",
+      "month": "FEB 2026",
+      "count": 0
+    },
+    {
+      "ym": "2026-03",
+      "label": "M",
+      "month": "MAR 2026",
+      "count": 5
+    },
+    {
+      "ym": "2026-04",
+      "label": "A",
+      "month": "APR 2026",
+      "count": 6
+    },
+    {
+      "ym": "2026-05",
+      "label": "M",
+      "month": "MAY 2026",
+      "count": 13
+    },
+    {
+      "ym": "2026-06",
+      "label": "J",
+      "month": "JUN 2026",
+      "count": 38
+    },
+    {
+      "ym": "2026-07",
+      "label": "J",
+      "month": "JUL 2026",
+      "count": 2
+    },
+    {
+      "ym": "2026-08",
+      "label": "A",
+      "month": "AUG 2026",
+      "count": 40
+    },
+    {
+      "ym": "2026-09",
+      "label": "S",
+      "month": "SEP 2026",
+      "count": 0
+    },
+    {
+      "ym": "2026-10",
+      "label": "O",
+      "month": "OCT 2026",
+      "count": 45
+    },
+    {
+      "ym": "2026-11",
+      "label": "N",
+      "month": "NOV 2026",
+      "count": 0
+    },
+    {
+      "ym": "2026-12",
+      "label": "D",
+      "month": "DEC 2026",
+      "count": 2
+    }
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "bytes": 327554,
+      "pct": 27.4,
+      "color": "#3b82f6"
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 247612,
+      "pct": 20.7,
+      "color": "#eab308"
+    },
+    {
+      "name": "Java",
+      "bytes": 244121,
+      "pct": 20.4,
+      "color": "#c27848"
+    },
+    {
+      "name": "CSS",
+      "bytes": 134028,
+      "pct": 11.2,
+      "color": "#14b8a6"
+    },
+    {
+      "name": "Go",
+      "bytes": 117511,
+      "pct": 9.8,
+      "color": "#0ea5e9"
+    },
+    {
+      "name": "HCL",
+      "bytes": 41573,
+      "pct": 3.5,
+      "color": "#7c3aed"
+    },
+    {
+      "name": "Other",
+      "bytes": 82096,
+      "pct": 6.9,
+      "color": "#6e7781"
+    }
+  ],
+  "featured": {
+    "dockerdash": {
+      "stars": 0,
+      "forks": 1,
+      "language": "Python",
+      "license": "MIT",
+      "pushed": "2026-10-24",
+      "pushed_short": "Oct 2026",
+      "release": "v0.1.6"
+    },
+    "log_aggregator": {
+      "stars": 0,
+      "forks": 0,
+      "language": "Go",
+      "license": "MIT",
+      "pushed": "2026-06-24",
+      "pushed_short": "Jun 2026",
+      "release": ""
+    },
+    "deci-engine": {
+      "stars": 1,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "license": "",
+      "pushed": "2025-05-07",
+      "pushed_short": "May 2025",
+      "release": ""
+    }
+  }
+}

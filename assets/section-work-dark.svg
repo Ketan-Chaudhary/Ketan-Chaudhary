@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="36" viewBox="0 0 880 36" fill="none" role="img">
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes packetMove {
+        0% { opacity: 0; stroke-dashoffset: 36; }
+        10% { opacity: 0.9; }
+        85% { opacity: 0.9; }
+        100% { opacity: 0; stroke-dashoffset: -310; }
+      }
+      @keyframes packetMoveAlt {
+        0% { opacity: 0; stroke-dashoffset: 28; }
+        12% { opacity: 0.85; }
+        82% { opacity: 0.85; }
+        100% { opacity: 0; stroke-dashoffset: -170; }
+      }
+      .live-dot { animation: pulseDot 2.8s ease-in-out infinite; }
+      .flow-pulse { animation: packetMove 3.8s linear infinite; }
+      .flow-pulse-delay { animation: packetMoveAlt 3.8s linear infinite 1.9s; }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot, .flow-pulse, .flow-pulse-delay { animation: none; }
+      }
+      
+    </style>
+  <rect x="0" y="9" width="22" height="18" rx="4" fill="#2d210d" stroke="#6b4710" stroke-width="0.9"/>
+  <text x="11" y="21.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fbbf24">01</text>
+  <text x="34" y="22" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#f0f6fc">SELECTED SYSTEMS</text>
+  <line x1="178" y1="18" x2="713" y2="18" stroke="#262c36" stroke-width="1"/>
+  <text x="880" y="21.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.05" fill="#6e7781">3 FLAGSHIP REPOSITORIES</text>
+</svg>

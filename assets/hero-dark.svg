@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="286" viewBox="0 0 880 286" fill="none" role="img">
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes packetMove {
+        0% { opacity: 0; stroke-dashoffset: 36; }
+        10% { opacity: 0.9; }
+        85% { opacity: 0.9; }
+        100% { opacity: 0; stroke-dashoffset: -310; }
+      }
+      @keyframes packetMoveAlt {
+        0% { opacity: 0; stroke-dashoffset: 28; }
+        12% { opacity: 0.85; }
+        82% { opacity: 0.85; }
+        100% { opacity: 0; stroke-dashoffset: -170; }
+      }
+      .live-dot { animation: pulseDot 2.8s ease-in-out infinite; }
+      .flow-pulse { animation: packetMove 3.8s linear infinite; }
+      .flow-pulse-delay { animation: packetMoveAlt 3.8s linear infinite 1.9s; }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot, .flow-pulse, .flow-pulse-delay { animation: none; }
+      }
+      
+    </style>
+  <defs>
+    <pattern id="dotGrid-dark" x="0" y="0" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.95" fill="#262e3a"/>
+    </pattern>
+    <linearGradient id="accentFade-dark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.9"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cardClip-dark">
+      <rect x="0.5" y="0.5" width="879" height="285" rx="12"/>
+    </clipPath>
+    <clipPath id="rightClip-dark">
+      <rect x="524" y="38" width="355" height="247"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip-dark)">
+    <!-- Base canvas -->
+    <rect x="0" y="0" width="880" height="286" fill="#11161d"/>
+    <!-- Right blueprint panel tint + subtle dot grid -->
+    <rect x="524" y="38" width="356" height="248" fill="#0a0e14"/>
+    <rect x="524" y="38" width="356" height="248" fill="url(#dotGrid-dark)" opacity="0.65"/>
+    <!-- Subtle top accent rule -->
+    <rect x="0" y="0" width="260" height="2" fill="url(#accentFade-dark)"/>
+  </g>
+
+  <!-- Outer hairline border -->
+  <rect x="0.5" y="0.5" width="879" height="285" rx="12" stroke="#262c36" stroke-width="1"/>
+
+  <!-- Top chrome header strip -->
+  <line x1="0" y1="38" x2="880" y2="38" stroke="#1d222b" stroke-width="1"/>
+  <circle cx="28" cy="19" r="4" fill="#34d399" opacity="0.22"/>
+  <circle class="live-dot" cx="28" cy="19" r="2.6" fill="#34d399"/>
+  <text x="40" y="22.5" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.35" fill="#9aa3ae">CONTROL PLANE · DOCKDASH V0.1.6</text>
+  <text x="852" y="22.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.2" fill="#6e7781">INDIA · UTC+05:30 · FIG. 01</text>
+
+  <!-- Center vertical divider -->
+  <line x1="524" y1="38" x2="524" y2="286" stroke="#1d222b" stroke-width="1"/>
+
+  <!-- LEFT: Typographic Masthead -->
+  <text x="32" y="84" class="mono" font-size="10.5" font-weight="600" letter-spacing="1.35" fill="#fbbf24">DEVOPS ENGINEER</text>
+  <text x="31" y="132" class="sans" font-size="41" font-weight="700" letter-spacing="-1.25" fill="#f0f6fc">Ketan Chaudhary</text>
+
+  <text x="32" y="168" class="sans" font-size="14.5" fill="#9aa3ae">Designing resilient AWS infrastructure, Terraform modules,</text>
+  <text x="32" y="191" class="sans" font-size="14.5" fill="#9aa3ae">automated CI/CD pipelines, and reliable systems built to</text>
+  <text x="32" y="214" class="sans" font-size="14.5" fill="#9aa3ae">stay boring in production.</text>
+
+  <!-- Left metadata footer rail -->
+  <line x1="32" y1="238" x2="492" y2="238" stroke="#1d222b" stroke-width="1"/>
+  <text x="32" y="261" class="mono" font-size="10" letter-spacing="0.8" fill="#6e7781">NOW AT</text>
+  <text x="80" y="261" class="mono" font-size="10" font-weight="600" letter-spacing="0.4" fill="#f0f6fc">CEREBRONE.AI</text>
+  <circle cx="176" cy="257.5" r="1.5" fill="#3a424e"/>
+  <text x="188" y="261" class="mono" font-size="10" letter-spacing="0.5" fill="#9aa3ae">REMOTE, USA</text>
+  <text x="492" y="261" text-anchor="end" class="mono" font-size="10" letter-spacing="0.4" fill="#6e7781">@Ketan-Chaudhary</text>
+
+  <!-- RIGHT: Bespoke Cloud Architecture Schematic -->
+  <g clip-path="url(#rightClip-dark)">
+    <!-- VPC / Private Subnet dashed enclosure -->
+    <rect x="556" y="114" width="286" height="106" rx="10" fill="#0d141c" stroke="#2d3b4e" stroke-width="1.15" stroke-dasharray="4 3"/>
+    <rect x="568" y="106" width="136" height="15" rx="3" fill="#0a0e14"/>
+    <text x="575" y="117" class="mono" font-size="8.2" font-weight="600" letter-spacing="1.0" fill="#6e7781">VPC · PRIVATE SUBNET</text>
+
+    <!-- Connector paths (orthogonal hairline engineering diagram) -->
+    <!-- CI/CD -> ECS -->
+    <path d="M 616 86 V 136" stroke="#3a424e" stroke-width="1.3"/>
+    <!-- Terraform -> VPC top right -->
+    <path d="M 782 86 V 114" stroke="#3a424e" stroke-width="1.15" stroke-dasharray="3 3"/>
+    <!-- ECS <-> Lambda/SQS -->
+    <path d="M 678 164 H 718" stroke="#3a424e" stroke-width="1.3"/>
+    <!-- Lambda -> Observe -->
+    <path d="M 780 190 V 214 Q 780 226 780 232" stroke="#3a424e" stroke-width="1.3"/>
+    <!-- ECS -> Observe bus -->
+    <path d="M 616 190 V 248 H 712" stroke="#3a424e" stroke-width="1.2"/>
+
+    <!-- Subtle animated telemetry signal traveling along main flow -->
+    <path class="flow-pulse" d="M 616 86 V 164 H 780 V 232" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="18 360" fill="none" opacity="0"/>
+    <path class="flow-pulse-delay" d="M 616 190 V 248 H 712" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 220" fill="none" opacity="0"/>
+
+    <!-- Small port dots at junctions -->
+    <circle cx="616" cy="136" r="2.5" fill="#f59e0b"/>
+    <circle cx="678" cy="164" r="2.3" fill="#38bdf8"/>
+    <circle cx="718" cy="164" r="2.3" fill="#38bdf8"/>
+    <circle cx="780" cy="232" r="2.5" fill="#34d399"/>
+    <circle cx="712" cy="248" r="2.3" fill="#38bdf8"/>
+
+    <!-- Node 1: CI/CD -->
+    <rect x="556" y="54" width="120" height="32" rx="7" fill="#11161d" stroke="#262c36" stroke-width="1.1"/>
+    <circle cx="571" cy="70" r="3" fill="#34d399"/>
+    <text x="581" y="68" class="mono" font-size="9.5" font-weight="600" fill="#f0f6fc">CI/CD</text>
+    <text x="581" y="79" class="mono" font-size="7.8" fill="#6e7781">Actions · Jenkins</text>
+
+    <!-- Node 2: Terraform IaC -->
+    <rect x="722" y="54" width="120" height="32" rx="7" fill="#11161d" stroke="#262c36" stroke-width="1.1"/>
+    <rect x="733" y="66.5" width="7" height="7" rx="1.5" fill="#f59e0b"/>
+    <text x="747" y="68" class="mono" font-size="9.5" font-weight="600" fill="#f0f6fc">Terraform</text>
+    <text x="747" y="79" class="mono" font-size="7.8" fill="#6e7781">IaC · Terragrunt</text>
+
+    <!-- Node 3: ECS / Docker (primary emphasized node) -->
+    <rect x="568" y="136" width="110" height="54" rx="8" fill="#2d210d" stroke="#6b4710" stroke-width="1.25"/>
+    <text x="580" y="156" class="mono" font-size="8" font-weight="600" letter-spacing="0.8" fill="#fbbf24">COMPUTE</text>
+    <text x="580" y="173" class="sans" font-size="11.5" font-weight="700" fill="#f0f6fc">ECS · Docker</text>
+    <text x="580" y="184" class="mono" font-size="7.6" fill="#6e7781">ALB · Auto-scale</text>
+
+    <!-- Node 4: Lambda / SQS / PrivateLink -->
+    <rect x="718" y="136" width="112" height="54" rx="8" fill="#11161d" stroke="#1b4d6e" stroke-width="1.15"/>
+    <text x="730" y="156" class="mono" font-size="8" font-weight="600" letter-spacing="0.8" fill="#38bdf8">ASYNC / NET</text>
+    <text x="730" y="173" class="sans" font-size="11.5" font-weight="700" fill="#f0f6fc">Lambda · SQS</text>
+    <text x="730" y="184" class="mono" font-size="7.6" fill="#6e7781">PrivateLink</text>
+
+    <!-- Node 5: Log Shipper pill -->
+    <rect x="556" y="232" width="112" height="32" rx="7" fill="#11161d" stroke="#262c36" stroke-width="1.1"/>
+    <circle cx="570" cy="248" r="3" fill="#38bdf8"/>
+    <text x="579" y="246.5" class="mono" font-size="9.2" font-weight="600" fill="#f0f6fc">Log Agents</text>
+    <text x="579" y="257" class="mono" font-size="7.6" fill="#6e7781">Logs · Automation</text>
+
+    <!-- Node 6: Observability -->
+    <rect x="712" y="232" width="130" height="32" rx="7" fill="#11161d" stroke="#262c36" stroke-width="1.1"/>
+    <circle cx="726" cy="248" r="3" fill="#34d399"/>
+    <text x="736" y="246.5" class="mono" font-size="9.2" font-weight="600" fill="#f0f6fc">Observability</text>
+    <text x="736" y="257" class="mono" font-size="7.6" fill="#6e7781">Grafana · OpenSearch</text>
+
+    <!-- Subtle coordinate corner crosshairs inside right panel -->
+    <path d="M 546 48 H 540 V 54" stroke="#3a424e" stroke-width="1.25" stroke-linecap="square" opacity="0.65"/>
+  <path d="M 856 48 H 862 V 54" stroke="#3a424e" stroke-width="1.25" stroke-linecap="square" opacity="0.65"/>
+  <path d="M 546 272 H 540 V 266" stroke="#3a424e" stroke-width="1.25" stroke-linecap="square" opacity="0.65"/>
+  <path d="M 856 272 H 862 V 266" stroke="#3a424e" stroke-width="1.25" stroke-linecap="square" opacity="0.65"/>
+  </g>
+</svg>

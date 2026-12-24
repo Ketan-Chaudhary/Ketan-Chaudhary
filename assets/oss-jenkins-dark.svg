@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="92" viewBox="0 0 880 92" fill="none" role="img">
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes packetMove {
+        0% { opacity: 0; stroke-dashoffset: 36; }
+        10% { opacity: 0.9; }
+        85% { opacity: 0.9; }
+        100% { opacity: 0; stroke-dashoffset: -310; }
+      }
+      @keyframes packetMoveAlt {
+        0% { opacity: 0; stroke-dashoffset: 28; }
+        12% { opacity: 0.85; }
+        82% { opacity: 0.85; }
+        100% { opacity: 0; stroke-dashoffset: -170; }
+      }
+      .live-dot { animation: pulseDot 2.8s ease-in-out infinite; }
+      .flow-pulse { animation: packetMove 3.8s linear infinite; }
+      .flow-pulse-delay { animation: packetMoveAlt 3.8s linear infinite 1.9s; }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot, .flow-pulse, .flow-pulse-delay { animation: none; }
+      }
+      
+    </style>
+  <defs>
+    <clipPath id="ossClip-dark">
+      <rect x="0.5" y="0.5" width="879" height="91" rx="11"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ossClip-dark)">
+    <rect x="0" y="0" width="880" height="92" fill="#11161d"/>
+    <rect x="0" y="20" width="3" height="52" rx="1.5" fill="#34d399"/>
+  </g>
+  <rect x="0.5" y="0.5" width="879" height="91" rx="11" stroke="#262c36" stroke-width="1"/>
+
+  <!-- PR icon badge -->
+  <rect x="24" y="28" width="36" height="36" rx="8" fill="#0c261d" stroke="#34d399" stroke-width="1" stroke-opacity="0.5"/>
+  <g transform="translate(34, 38)" stroke="#34d399" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <circle cx="3" cy="3" r="2.2"/>
+    <circle cx="3" cy="13" r="2.2"/>
+    <circle cx="13" cy="13" r="2.2"/>
+    <path d="M 3 5.2 V 10.8 M 13 10.8 V 6 C 13 4.2 11.8 3 10 3 H 8.2"/>
+  </g>
+
+  <!-- Repo + PR title -->
+  <text x="76" y="37" class="mono" font-size="9.2" font-weight="600" letter-spacing="0.9" fill="#6e7781">JENKINSCI / JENKINS · PR #28225</text>
+  <text x="76" y="59" class="sans" font-size="14.5" font-weight="700" fill="#f0f6fc">Deduplicate repeated symbol SVGs per response using &lt;template&gt;</text>
+
+  <!-- Right status pill + CTA -->
+  <rect x="752" y="21" width="100" height="21" rx="5" fill="#0c261d" stroke="#34d399" stroke-width="0.9" stroke-opacity="0.6"/>
+  <circle cx="766" cy="31.5" r="2.7" fill="#34d399"/>
+  <text x="776" y="34.8" class="mono" font-size="9" font-weight="700" letter-spacing="0.6" fill="#34d399">OPEN PR</text>
+  <text x="852" y="65" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#fbbf24">View PR →</text>
+</svg>

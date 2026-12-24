@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="108" viewBox="0 0 880 108" fill="none" role="img">
+
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace; }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes packetMove {
+        0% { opacity: 0; stroke-dashoffset: 36; }
+        10% { opacity: 0.9; }
+        85% { opacity: 0.9; }
+        100% { opacity: 0; stroke-dashoffset: -310; }
+      }
+      @keyframes packetMoveAlt {
+        0% { opacity: 0; stroke-dashoffset: 28; }
+        12% { opacity: 0.85; }
+        82% { opacity: 0.85; }
+        100% { opacity: 0; stroke-dashoffset: -170; }
+      }
+      .live-dot { animation: pulseDot 2.8s ease-in-out infinite; }
+      .flow-pulse { animation: packetMove 3.8s linear infinite; }
+      .flow-pulse-delay { animation: packetMoveAlt 3.8s linear infinite 1.9s; }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot, .flow-pulse, .flow-pulse-delay { animation: none; }
+      }
+      
+    </style>
+  <defs>
+    <clipPath id="srClip-dark-01">
+      <rect x="0.5" y="0.5" width="879" height="107" rx="11"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#srClip-dark-01)">
+    <rect x="0" y="0" width="880" height="108" fill="#11161d"/>
+    <rect x="0" y="24" width="3" height="60" rx="1.5" fill="#f59e0b"/>
+  </g>
+  <rect x="0.5" y="0.5" width="879" height="107" rx="11" stroke="#262c36" stroke-width="1"/>
+
+  <!-- Column 1: Index + Repo Identity -->
+  <rect x="24" y="42" width="32" height="24" rx="5.5" fill="#0a0e14" stroke="#1d222b" stroke-width="1"/>
+  <text x="40" y="57.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#9aa3ae">01</text>
+  <text x="72" y="43" class="mono" font-size="8.8" font-weight="600" letter-spacing="1.05" fill="#6e7781">TERMINAL UI</text>
+  <text x="72" y="67" class="sans" font-size="17.5" font-weight="700" letter-spacing="-0.35" fill="#f0f6fc">dockerdash</text>
+
+  <!-- Column divider 1 -->
+  <line x1="280" y1="22" x2="280" y2="86" stroke="#1d222b" stroke-width="1"/>
+
+  <!-- Column 2: Summary + Stack tags -->
+  <text x="304" y="38" class="sans" font-size="12.6" fill="#9aa3ae">Keyboard-driven Docker management dashboard with live</text>
+  <text x="304" y="56" class="sans" font-size="12.6" fill="#9aa3ae">log streaming, compose workflows, and multi-OS releases.</text>
+  <rect x="304" y="70" width="49" height="19" rx="4.5" fill="#0a0e14" stroke="#1d222b" stroke-width="0.9"/><text x="328.5" y="82.6" text-anchor="middle" class="mono" font-size="8.6" font-weight="600" fill="#9aa3ae">Textual</text><rect x="358" y="70" width="44" height="19" rx="4.5" fill="#0a0e14" stroke="#1d222b" stroke-width="0.9"/><text x="380.0" y="82.6" text-anchor="middle" class="mono" font-size="8.6" font-weight="600" fill="#9aa3ae">Docker</text><rect x="407" y="70" width="28" height="19" rx="4.5" fill="#0a0e14" stroke="#1d222b" stroke-width="0.9"/><text x="421.0" y="82.6" text-anchor="middle" class="mono" font-size="8.6" font-weight="600" fill="#9aa3ae">CLI</text>
+
+  <!-- Column divider 2 -->
+  <line x1="696" y1="22" x2="696" y2="86" stroke="#1d222b" stroke-width="1"/>
+
+  <!-- Column 3: Status badge + Action -->
+  <rect x="762" y="28" width="90" height="21" rx="5" fill="#0a0e14" stroke="#1d222b" stroke-width="1"/>
+  <text x="807.0" y="41.8" text-anchor="middle" class="mono" font-size="9.1" font-weight="600" letter-spacing="0.3" fill="#9aa3ae">v0.1.6 · MIT</text>
+  <text x="852" y="79" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="#fbbf24">Inspect repo →</text>
+</svg>
