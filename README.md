@@ -60,11 +60,11 @@
   </picture>
 </a>
 
-<a href="https://github.com/Bit-Nest/deci-engine">
+<a href="https://github.com/Ketan-Chaudhary/deci-engine">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/card-deci-engine-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/card-deci-engine-light.svg" />
-    <img alt="03 — Bit-Nest/deci-engine: Flask REST API for real-time handwritten digit recognition" src="./assets/card-deci-engine-dark.svg" width="100%" />
+    <img alt="03 — deci-engine: Flask REST API for real-time handwritten digit recognition" src="./assets/card-deci-engine-dark.svg" width="100%" />
   </picture>
 </a>
 

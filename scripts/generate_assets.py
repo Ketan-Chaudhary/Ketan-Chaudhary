@@ -105,7 +105,12 @@ LANG_COLORS: dict[str, str] = {
     "TypeScript": "#2563eb",
     "Shell": "#10b981",
     "Dockerfile": "#64748b",
+    "Jupyter Notebook": "#e07a2f",
     "Other": "#6e7781",
+}
+
+LANG_DISPLAY_NAMES: dict[str, str] = {
+    "Jupyter Notebook": "Jupyter",
 }
 
 
@@ -204,6 +209,7 @@ def fetch_metrics() -> dict[str, Any]:
                     "color": LANG_COLORS.get(key, LANG_COLORS["Other"]),
                 }
             )
+    languages.sort(key=lambda item: -int(item["bytes"]))
     other_bytes = max(0, total_bytes - used)
     if other_bytes > 0:
         languages.append(
@@ -273,7 +279,7 @@ def fetch_metrics() -> dict[str, Any]:
     featured_specs = [
         ("dockerdash", f"{USERNAME}/dockerdash"),
         ("log_aggregator", f"{USERNAME}/log_aggregator"),
-        ("deci-engine", "Bit-Nest/deci-engine"),
+        ("deci-engine", f"{USERNAME}/deci-engine"),
     ]
     repo_map = {r["name"]: r for r in non_forks}
     featured_meta: dict[str, dict[str, Any]] = {}
@@ -821,9 +827,10 @@ def render_stats(theme_name: str, metrics: dict[str, Any]) -> str:
         px = lx + col * 172
         py = 200 + row * 20
         color = LANG_COLORS.get(lang["name"], lang.get("color", LANG_COLORS["Other"]))
+        display_name = LANG_DISPLAY_NAMES.get(lang["name"], lang["name"])
         legend_parts.append(
             f'<circle cx="{px + 4}" cy="{py - 3}" r="3.6" fill="{color}"/>'
-            f'<text x="{px + 14}" y="{py}" class="mono" font-size="10" fill="{t["ink"]}">{esc(lang["name"])}</text>'
+            f'<text x="{px + 14}" y="{py}" class="mono" font-size="10" fill="{t["ink"]}">{esc(display_name)}</text>'
             f'<text x="{px + 152}" y="{py}" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="{t["ink_secondary"]}">{float(lang["pct"]):.1f}%</text>'
         )
 
@@ -1046,7 +1053,7 @@ def generate_all(metrics: dict[str, Any]) -> None:
             "card-deci-engine",
             "03",
             "ML INFERENCE API",
-            "Bit-Nest",
+            "",
             "deci-engine",
             "Flask RESTful API for real-time handwritten digit recognition",
             "using a TensorFlow CNN trained on MNIST, deployed on EC2.",

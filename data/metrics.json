@@ -1,13 +1,13 @@
 {
   "username": "Ketan-Chaudhary",
   "updated": "2026-12-24",
-  "public_repos_owned": 46,
+  "public_repos_owned": 15,
   "public_repos_forks": 4,
-  "public_repos_total": 50,
-  "total_stars": 95,
-  "total_forks": 5,
-  "contributions_total": 199,
-  "commit_count": 88,
+  "public_repos_total": 19,
+  "total_stars": 20,
+  "total_forks": 3,
+  "contributions_total": 198,
+  "commit_count": 89,
   "pr_count": 46,
   "monthly_counts": [
     {
@@ -38,7 +38,7 @@
       "ym": "2026-05",
       "label": "M",
       "month": "MAY 2026",
-      "count": 13
+      "count": 12
     },
     {
       "ym": "2026-06",
@@ -50,7 +50,7 @@
       "ym": "2026-07",
       "label": "J",
       "month": "JUL 2026",
-      "count": 2
+      "count": 1
     },
     {
       "ym": "2026-08",
@@ -80,50 +80,50 @@
       "ym": "2026-12",
       "label": "D",
       "month": "DEC 2026",
-      "count": 2
+      "count": 3
     }
   ],
   "languages": [
     {
+      "name": "Jupyter Notebook",
+      "bytes": 669594,
+      "pct": 46.3,
+      "color": "#e07a2f"
+    },
+    {
       "name": "Python",
-      "bytes": 327554,
-      "pct": 27.4,
+      "bytes": 345692,
+      "pct": 23.9,
       "color": "#3b82f6"
     },
     {
-      "name": "JavaScript",
-      "bytes": 247612,
-      "pct": 20.7,
-      "color": "#eab308"
-    },
-    {
       "name": "Java",
-      "bytes": 244121,
-      "pct": 20.4,
+      "bytes": 185596,
+      "pct": 12.8,
       "color": "#c27848"
     },
     {
       "name": "CSS",
-      "bytes": 134028,
-      "pct": 11.2,
+      "bytes": 97262,
+      "pct": 6.7,
       "color": "#14b8a6"
     },
     {
       "name": "Go",
-      "bytes": 117511,
-      "pct": 9.8,
+      "bytes": 70707,
+      "pct": 4.9,
       "color": "#0ea5e9"
     },
     {
-      "name": "HCL",
-      "bytes": 41573,
-      "pct": 3.5,
-      "color": "#7c3aed"
+      "name": "JavaScript",
+      "bytes": 13169,
+      "pct": 0.9,
+      "color": "#eab308"
     },
     {
       "name": "Other",
-      "bytes": 82096,
-      "pct": 6.9,
+      "bytes": 62784,
+      "pct": 4.3,
       "color": "#6e7781"
     }
   ],
@@ -147,7 +147,7 @@
       "release": ""
     },
     "deci-engine": {
-      "stars": 1,
+      "stars": 0,
       "forks": 0,
       "language": "Jupyter Notebook",
       "license": "",
