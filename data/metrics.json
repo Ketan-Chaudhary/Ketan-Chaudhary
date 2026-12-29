@@ -126,34 +126,5 @@
       "pct": 4.3,
       "color": "#6e7781"
     }
-  ],
-  "featured": {
-    "dockerdash": {
-      "stars": 0,
-      "forks": 1,
-      "language": "Python",
-      "license": "MIT",
-      "pushed": "2026-10-24",
-      "pushed_short": "Oct 2026",
-      "release": "v0.1.6"
-    },
-    "log_aggregator": {
-      "stars": 0,
-      "forks": 0,
-      "language": "Go",
-      "license": "MIT",
-      "pushed": "2026-06-24",
-      "pushed_short": "Jun 2026",
-      "release": ""
-    },
-    "deci-engine": {
-      "stars": 0,
-      "forks": 0,
-      "language": "Jupyter Notebook",
-      "license": "",
-      "pushed": "2025-05-07",
-      "pushed_short": "May 2025",
-      "release": ""
-    }
-  }
+  ]
 }

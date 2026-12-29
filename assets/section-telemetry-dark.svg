@@ -28,7 +28,7 @@
       
     </style>
   <rect x="0" y="9" width="22" height="18" rx="4" fill="#2d210d" stroke="#6b4710" stroke-width="0.9"/>
-  <text x="11" y="21.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fbbf24">02</text>
+  <text x="11" y="21.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#fbbf24">01</text>
   <text x="34" y="22" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#f0f6fc">LIVE TELEMETRY</text>
   <line x1="162" y1="18" x2="746" y2="18" stroke="#262c36" stroke-width="1"/>
   <text x="880" y="21.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.05" fill="#6e7781">AUTO-UPDATED DAILY</text>

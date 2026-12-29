@@ -275,53 +275,6 @@ def fetch_metrics() -> dict[str, Any]:
         except Exception as exc:
             print(f"[warn] GraphQL contributions fetch failed: {exc}", file=sys.stderr)
 
-    # Flagship repository snapshots.
-    featured_specs = [
-        ("dockerdash", f"{USERNAME}/dockerdash"),
-        ("log_aggregator", f"{USERNAME}/log_aggregator"),
-        ("deci-engine", f"{USERNAME}/deci-engine"),
-    ]
-    repo_map = {r["name"]: r for r in non_forks}
-    featured_meta: dict[str, dict[str, Any]] = {}
-    for name, full_name in featured_specs:
-        if full_name.startswith(f"{USERNAME}/") and name in repo_map:
-            r = repo_map[name]
-        else:
-            try:
-                r = gh_request(f"https://api.github.com/repos/{full_name}", token)
-            except Exception:
-                r = {}
-        pushed = str(r.get("pushed_at", ""))[:10]
-        pushed_short = ""
-        if pushed:
-            try:
-                pushed_short = datetime.strptime(pushed, "%Y-%m-%d").strftime("%b %Y")
-            except ValueError:
-                pushed_short = pushed
-        lic = r.get("license") or {}
-        spdx = lic.get("spdx_id") if isinstance(lic, dict) else None
-        if spdx == "NOASSERTION":
-            spdx = None
-        entry: dict[str, Any] = {
-            "stars": int(r.get("stargazers_count", 0)),
-            "forks": int(r.get("forks_count", 0)),
-            "language": r.get("language") or "",
-            "license": spdx or "",
-            "pushed": pushed,
-            "pushed_short": pushed_short,
-            "release": "",
-        }
-        if name == "dockerdash":
-            try:
-                rel = gh_request(
-                    f"https://api.github.com/repos/{full_name}/releases/latest",
-                    token,
-                )
-                entry["release"] = str(rel.get("tag_name") or "")
-            except Exception:
-                pass
-        featured_meta[name] = entry
-
     # Preserve cached contribution stats if GraphQL wasn't available in CI.
     cached: dict[str, Any] = {}
     if DATA_PATH.exists():
@@ -349,7 +302,6 @@ def fetch_metrics() -> dict[str, Any]:
         "pr_count": pr_count,
         "monthly_counts": monthly_counts,
         "languages": languages,
-        "featured": featured_meta,
     }
     return metrics
 
@@ -415,135 +367,124 @@ def corner_ticks(x: float, y: float, w: float, h: float, color: str, size: float
 
 def render_hero(theme_name: str, metrics: dict[str, Any]) -> str:
     t = THEMES[theme_name]
-    w, h = 880, 286
-    rel = metrics.get("featured", {}).get("dockerdash", {}).get("release", "")
-    status_note = f"DOCKDASH {rel.upper()}" if rel else "ACTIVE · AWS / IAC"
+    w, h = 880, 260
+    glow_opacity = "0.14" if theme_name == "dark" else "0.16"
+    cyan_glow = "0.09" if theme_name == "dark" else "0.10"
+
+    # Subtle 7x5 Swiss signal matrix on right side (decorative abstract infra topology)
+    grid_x0, grid_y0 = 594, 58
+    gx_step, gy_step = 40, 28
+    lit_nodes = {
+        (0, 3): t["cyan"],
+        (1, 2): t["cyan"],
+        (2, 2): t["accent"],
+        (3, 1): t["accent"],
+        (4, 1): t["accent"],
+        (5, 0): t["emerald"],
+        (6, 0): t["emerald"],
+        (5, 2): t["emerald"],
+    }
+    matrix_dots = []
+    for row in range(5):
+        for col in range(7):
+            cx = grid_x0 + col * gx_step
+            cy = grid_y0 + row * gy_step
+            if (col, row) in lit_nodes:
+                color = lit_nodes[(col, row)]
+                matrix_dots.append(
+                    f'<circle cx="{cx}" cy="{cy}" r="6.5" fill="{color}" opacity="0.16"/>'
+                    f'<circle cx="{cx}" cy="{cy}" r="2.9" fill="{color}"/>'
+                )
+            else:
+                matrix_dots.append(
+                    f'<circle cx="{cx}" cy="{cy}" r="1.45" fill="{t["grid_dot"]}" opacity="0.75"/>'
+                )
+
+    # Orthogonal connector lines linking the lit diagonal signal path
+    trace_path = (
+        f"M {grid_x0} {grid_y0 + 3 * gy_step} "
+        f"H {grid_x0 + gx_step} V {grid_y0 + 2 * gy_step} "
+        f"H {grid_x0 + 2 * gx_step} V {grid_y0 + 1 * gy_step} "
+        f"H {grid_x0 + 4 * gx_step} V {grid_y0} "
+        f"H {grid_x0 + 6 * gx_step}"
+    )
+    sub_trace = (
+        f"M {grid_x0 + 4 * gx_step} {grid_y0 + 1 * gy_step} "
+        f"V {grid_y0 + 3 * gy_step} H {grid_x0 + 5 * gx_step} V {grid_y0 + 2 * gy_step}"
+    )
 
     body = f"""  <defs>
-    <pattern id="dotGrid-{theme_name}" x="0" y="0" width="18" height="18" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="0.95" fill="{t['grid_dot']}"/>
-    </pattern>
-    <linearGradient id="accentFade-{theme_name}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.9"/>
-      <stop offset="60%" stop-color="{t['cyan']}" stop-opacity="0.35"/>
+    <radialGradient id="heroAmber-{theme_name}" cx="82%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="{glow_opacity}"/>
+      <stop offset="100%" stop-color="{t['accent']}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heroCyan-{theme_name}" cx="68%" cy="88%" r="44%">
+      <stop offset="0%" stop-color="{t['cyan']}" stop-opacity="{cyan_glow}"/>
       <stop offset="100%" stop-color="{t['cyan']}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topRule-{theme_name}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="{t['cyan']}" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="{t['emerald']}" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="cardClip-{theme_name}">
+    <clipPath id="heroClip-{theme_name}">
       <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12"/>
-    </clipPath>
-    <clipPath id="rightClip-{theme_name}">
-      <rect x="524" y="38" width="{w - 525}" height="{h - 39}"/>
     </clipPath>
   </defs>
 
-  <g clip-path="url(#cardClip-{theme_name})">
-    <!-- Base canvas -->
+  <g clip-path="url(#heroClip-{theme_name})">
     <rect x="0" y="0" width="{w}" height="{h}" fill="{t['surface']}"/>
-    <!-- Right blueprint panel tint + subtle dot grid -->
-    <rect x="524" y="38" width="{w - 524}" height="{h - 38}" fill="{t['inset']}"/>
-    <rect x="524" y="38" width="{w - 524}" height="{h - 38}" fill="url(#dotGrid-{theme_name})" opacity="0.65"/>
-    <!-- Subtle top accent rule -->
-    <rect x="0" y="0" width="260" height="2" fill="url(#accentFade-{theme_name})"/>
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#heroAmber-{theme_name})"/>
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#heroCyan-{theme_name})"/>
+    <rect x="0" y="216" width="{w}" height="44" fill="{t['inset']}" opacity="0.72"/>
+    <rect x="0" y="0" width="380" height="2" fill="url(#topRule-{theme_name})"/>
   </g>
-
-  <!-- Outer hairline border -->
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" stroke="{t['border']}" stroke-width="1"/>
 
-  <!-- Top chrome header strip -->
-  <line x1="0" y1="38" x2="{w}" y2="38" stroke="{t['border_subtle']}" stroke-width="1"/>
-  <circle cx="28" cy="19" r="4" fill="{t['emerald']}" opacity="0.22"/>
-  <circle class="live-dot" cx="28" cy="19" r="2.6" fill="{t['emerald']}"/>
-  <text x="40" y="22.5" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.35" fill="{t['ink_secondary']}">CONTROL PLANE · {esc(status_note)}</text>
-  <text x="852" y="22.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.2" fill="{t['ink_muted']}">INDIA · UTC+05:30 · FIG. 01</text>
+  <!-- Top chrome header -->
+  <line x1="0" y1="36" x2="{w}" y2="36" stroke="{t['border_subtle']}" stroke-width="1"/>
+  <circle cx="28" cy="18" r="4" fill="{t['emerald']}" opacity="0.22"/>
+  <circle class="live-dot" cx="28" cy="18" r="2.5" fill="{t['emerald']}"/>
+  <text x="40" y="21.5" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="{t['ink_secondary']}">KETAN-CHAUDHARY / README.MD</text>
+  <text x="852" y="21.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.1" fill="{t['ink_muted']}">INDIA · UTC+05:30</text>
 
-  <!-- Center vertical divider -->
-  <line x1="524" y1="38" x2="524" y2="{h}" stroke="{t['border_subtle']}" stroke-width="1"/>
+  <!-- LEFT: Clean editorial masthead -->
+  <rect x="32" y="64" width="122" height="21" rx="5" fill="{t['accent_soft']}" stroke="{t['accent_border']}" stroke-width="0.9"/>
+  <text x="93" y="77.8" text-anchor="middle" class="mono" font-size="9.2" font-weight="700" letter-spacing="1.15" fill="{t['accent_text']}">DEVOPS ENGINEER</text>
 
-  <!-- LEFT: Typographic Masthead -->
-  <text x="32" y="84" class="mono" font-size="10.5" font-weight="600" letter-spacing="1.35" fill="{t['accent_text']}">DEVOPS ENGINEER</text>
-  <text x="31" y="132" class="sans" font-size="41" font-weight="700" letter-spacing="-1.25" fill="{t['ink']}">Ketan Chaudhary</text>
+  <text x="31" y="131" class="sans" font-size="45" font-weight="700" letter-spacing="-1.5" fill="{t['ink']}">Ketan Chaudhary</text>
 
-  <text x="32" y="168" class="sans" font-size="14.5" fill="{t['ink_secondary']}">Designing resilient AWS infrastructure, Terraform modules,</text>
-  <text x="32" y="191" class="sans" font-size="14.5" fill="{t['ink_secondary']}">automated CI/CD pipelines, and reliable systems built to</text>
-  <text x="32" y="214" class="sans" font-size="14.5" fill="{t['ink_secondary']}">stay boring in production.</text>
+  <text x="32" y="164" class="sans" font-size="14.5" fill="{t['ink_secondary']}">Building automated cloud infrastructure, reliable delivery</text>
+  <text x="32" y="186" class="sans" font-size="14.5" fill="{t['ink_secondary']}">pipelines, and practical tooling for production teams.</text>
 
-  <!-- Left metadata footer rail -->
-  <line x1="32" y1="238" x2="492" y2="238" stroke="{t['border_subtle']}" stroke-width="1"/>
-  <text x="32" y="261" class="mono" font-size="10" letter-spacing="0.8" fill="{t['ink_muted']}">NOW AT</text>
-  <text x="80" y="261" class="mono" font-size="10" font-weight="600" letter-spacing="0.4" fill="{t['ink']}">CEREBRONE.AI</text>
-  <circle cx="176" cy="257.5" r="1.5" fill="{t['border_strong']}"/>
-  <text x="188" y="261" class="mono" font-size="10" letter-spacing="0.5" fill="{t['ink_secondary']}">REMOTE, USA</text>
-  <text x="492" y="261" text-anchor="end" class="mono" font-size="10" letter-spacing="0.4" fill="{t['ink_muted']}">@Ketan-Chaudhary</text>
+  <!-- RIGHT: Minimal abstract signal matrix + compact runtime card -->
+  <path d="{trace_path}" stroke="{t['border_strong']}" stroke-width="1.25" stroke-linejoin="round" fill="none" opacity="0.7"/>
+  <path d="{sub_trace}" stroke="{t['border_strong']}" stroke-width="1.1" stroke-dasharray="3 3" fill="none" opacity="0.55"/>
+  <path class="flow-pulse" d="{trace_path}" stroke="{t['accent']}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22 360" fill="none" opacity="0"/>
+  {"".join(matrix_dots)}
 
-  <!-- RIGHT: Bespoke Cloud Architecture Schematic -->
-  <g clip-path="url(#rightClip-{theme_name})">
-    <!-- VPC / Private Subnet dashed enclosure -->
-    <rect x="556" y="114" width="286" height="106" rx="10" fill="{t['vpc_fill']}" stroke="{t['vpc_stroke']}" stroke-width="1.15" stroke-dasharray="4 3"/>
-    <rect x="568" y="106" width="136" height="15" rx="3" fill="{t['inset']}"/>
-    <text x="575" y="117" class="mono" font-size="8.2" font-weight="600" letter-spacing="1.0" fill="{t['ink_muted']}">VPC · PRIVATE SUBNET</text>
+  <!-- Subtle corner ticks framing the right motif -->
+  {corner_ticks(572, 46, 282, 160, t['border_strong'], 6)}
 
-    <!-- Connector paths (orthogonal hairline engineering diagram) -->
-    <!-- CI/CD -> ECS -->
-    <path d="M 616 86 V 136" stroke="{t['border_strong']}" stroke-width="1.3"/>
-    <!-- Terraform -> VPC top right -->
-    <path d="M 782 86 V 114" stroke="{t['border_strong']}" stroke-width="1.15" stroke-dasharray="3 3"/>
-    <!-- ECS <-> Lambda/SQS -->
-    <path d="M 678 164 H 718" stroke="{t['border_strong']}" stroke-width="1.3"/>
-    <!-- Lambda -> Observe -->
-    <path d="M 780 190 V 214 Q 780 226 780 232" stroke="{t['border_strong']}" stroke-width="1.3"/>
-    <!-- ECS -> Observe bus -->
-    <path d="M 616 190 V 248 H 712" stroke="{t['border_strong']}" stroke-width="1.2"/>
+  <!-- Minimal floating runtime status chip -->
+  <rect x="622" y="138" width="220" height="58" rx="8" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1"/>
+  <line x1="622" y1="156" x2="842" y2="156" stroke="{t['border_subtle']}" stroke-width="1"/>
+  <circle cx="634" cy="147" r="2.2" fill="{t['ink_muted']}" opacity="0.55"/>
+  <circle cx="642" cy="147" r="2.2" fill="{t['ink_muted']}" opacity="0.55"/>
+  <circle cx="650" cy="147" r="2.2" fill="{t['emerald']}"/>
+  <text x="830" y="150" text-anchor="end" class="mono" font-size="7.8" letter-spacing="0.9" fill="{t['ink_muted']}">RUNTIME</text>
+  <text x="634" y="171" class="mono" font-size="9" fill="{t['ink_secondary']}"><tspan fill="{t['accent_text']}" font-weight="600">focus</tspan>   cloud · iac · ci/cd</text>
+  <text x="634" y="186" class="mono" font-size="9" fill="{t['ink_secondary']}"><tspan fill="{t['cyan']}" font-weight="600">status</tspan>  <tspan fill="{t['emerald']}">●</tspan> shipping reliable infra</text>
 
-    <!-- Subtle animated telemetry signal traveling along main flow -->
-    <path class="flow-pulse" d="M 616 86 V 164 H 780 V 232" stroke="{t['accent']}" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="18 360" fill="none" opacity="0"/>
-    <path class="flow-pulse-delay" d="M 616 190 V 248 H 712" stroke="{t['cyan']}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 220" fill="none" opacity="0"/>
+  <!-- Bottom focus rail -->
+  <line x1="0" y1="216" x2="{w}" y2="216" stroke="{t['border_subtle']}" stroke-width="1"/>
+  <text x="32" y="241" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.85" fill="{t['ink_secondary']}">CLOUD INFRA</text>
+  <circle cx="129" cy="237.5" r="1.6" fill="{t['border_strong']}"/>
+  <text x="144" y="241" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.85" fill="{t['ink_secondary']}">CI/CD AUTOMATION</text>
+  <circle cx="284" cy="237.5" r="1.6" fill="{t['border_strong']}"/>
+  <text x="299" y="241" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.85" fill="{t['ink_secondary']}">CONTAINERS &amp; IAC</text>
 
-    <!-- Small port dots at junctions -->
-    <circle cx="616" cy="136" r="2.5" fill="{t['accent']}"/>
-    <circle cx="678" cy="164" r="2.3" fill="{t['cyan']}"/>
-    <circle cx="718" cy="164" r="2.3" fill="{t['cyan']}"/>
-    <circle cx="780" cy="232" r="2.5" fill="{t['emerald']}"/>
-    <circle cx="712" cy="248" r="2.3" fill="{t['cyan']}"/>
-
-    <!-- Node 1: CI/CD -->
-    <rect x="556" y="54" width="120" height="32" rx="7" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.1"/>
-    <circle cx="571" cy="70" r="3" fill="{t['emerald']}"/>
-    <text x="581" y="68" class="mono" font-size="9.5" font-weight="600" fill="{t['ink']}">CI/CD</text>
-    <text x="581" y="79" class="mono" font-size="7.8" fill="{t['ink_muted']}">Actions · Jenkins</text>
-
-    <!-- Node 2: Terraform IaC -->
-    <rect x="722" y="54" width="120" height="32" rx="7" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.1"/>
-    <rect x="733" y="66.5" width="7" height="7" rx="1.5" fill="{t['accent']}"/>
-    <text x="747" y="68" class="mono" font-size="9.5" font-weight="600" fill="{t['ink']}">Terraform</text>
-    <text x="747" y="79" class="mono" font-size="7.8" fill="{t['ink_muted']}">IaC · Terragrunt</text>
-
-    <!-- Node 3: ECS / Docker (primary emphasized node) -->
-    <rect x="568" y="136" width="110" height="54" rx="8" fill="{t['accent_soft']}" stroke="{t['accent_border']}" stroke-width="1.25"/>
-    <text x="580" y="156" class="mono" font-size="8" font-weight="600" letter-spacing="0.8" fill="{t['accent_text']}">COMPUTE</text>
-    <text x="580" y="173" class="sans" font-size="11.5" font-weight="700" fill="{t['ink']}">ECS · Docker</text>
-    <text x="580" y="184" class="mono" font-size="7.6" fill="{t['ink_muted']}">ALB · Auto-scale</text>
-
-    <!-- Node 4: Lambda / SQS / PrivateLink -->
-    <rect x="718" y="136" width="112" height="54" rx="8" fill="{t['surface']}" stroke="{t['cyan_border']}" stroke-width="1.15"/>
-    <text x="730" y="156" class="mono" font-size="8" font-weight="600" letter-spacing="0.8" fill="{t['cyan']}">ASYNC / NET</text>
-    <text x="730" y="173" class="sans" font-size="11.5" font-weight="700" fill="{t['ink']}">Lambda · SQS</text>
-    <text x="730" y="184" class="mono" font-size="7.6" fill="{t['ink_muted']}">PrivateLink</text>
-
-    <!-- Node 5: Log Shipper pill -->
-    <rect x="556" y="232" width="112" height="32" rx="7" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.1"/>
-    <circle cx="570" cy="248" r="3" fill="{t['cyan']}"/>
-    <text x="579" y="246.5" class="mono" font-size="9.2" font-weight="600" fill="{t['ink']}">Log Agents</text>
-    <text x="579" y="257" class="mono" font-size="7.6" fill="{t['ink_muted']}">Logs · Automation</text>
-
-    <!-- Node 6: Observability -->
-    <rect x="712" y="232" width="130" height="32" rx="7" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1.1"/>
-    <circle cx="726" cy="248" r="3" fill="{t['emerald']}"/>
-    <text x="736" y="246.5" class="mono" font-size="9.2" font-weight="600" fill="{t['ink']}">Observability</text>
-    <text x="736" y="257" class="mono" font-size="7.6" fill="{t['ink_muted']}">Grafana · OpenSearch</text>
-
-    <!-- Subtle coordinate corner crosshairs inside right panel -->
-    {corner_ticks(540, 48, 322, 224, t['border_strong'], 6)}
-  </g>"""
+  <text x="852" y="241" text-anchor="end" class="mono" font-size="9.5" letter-spacing="0.6" fill="{t['ink_muted']}">AT <tspan fill="{t['ink']}" font-weight="700">CEREBRONE.AI</tspan></text>"""
     return svg_wrap(w, h, body)
 
 
@@ -562,11 +503,6 @@ def render_nav_pill(theme_name: str, kind: str, label: str, width: int) -> str:
             f'<rect x="14" y="11" width="12" height="12" rx="2.5" stroke="{icon_color}" stroke-width="1.35"/>'
             f'<path d="M 17.3 15.8 V 20.1 M 17.3 13.7 V 13.8 M 20 20.1 V 17.2 C 20 15.8 22.4 15.8 22.4 17.2 V 20.1" '
             f'stroke="{icon_color}" stroke-width="1.35" stroke-linecap="round"/>'
-        )
-    elif kind == "resume":
-        icon = (
-            f'<path d="M 15.5 11 H 21.5 L 24.5 14 V 23 H 15.5 Z" stroke="{icon_color}" stroke-width="1.35" stroke-linejoin="round"/>'
-            f'<path d="M 18 16.5 H 22 M 18 19.5 H 21.2" stroke="{icon_color}" stroke-width="1.2" stroke-linecap="round"/>'
         )
     else:  # x
         icon = (
@@ -598,116 +534,6 @@ def render_section_header(theme_name: str, num: str, title: str, right_meta: str
   <text x="{title_x}" y="22" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="{t['ink']}">{esc(title)}</text>
   {rule}
   <text x="{w}" y="21.5" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.05" fill="{t['ink_muted']}">{esc(right_meta)}</text>"""
-    return svg_wrap(w, h, body)
-
-
-def render_system_row(
-    theme_name: str,
-    index: str,
-    category: str,
-    owner: str,
-    title: str,
-    line1: str,
-    line2: str,
-    tags: list[str],
-    badge: str,
-    accent_key: str,
-    is_first: bool = False,
-    is_last: bool = False,
-) -> str:
-    t = THEMES[theme_name]
-    w, h = 880, 108
-    accent = t[accent_key]
-    badge_w = int(approx_text_width(badge, 9.2, mono=True) + len(badge) * 0.35 + 18)
-    badge_x = w - 28 - badge_w
-
-    title_block = (
-        f'<text x="72" y="55" class="mono" font-size="11.5" fill="{t["ink_muted"]}">{esc(owner)} /</text>'
-        f'<text x="72" y="75" class="sans" font-size="17" font-weight="700" letter-spacing="-0.3" fill="{t["ink"]}">{esc(title)}</text>'
-        if owner
-        else f'<text x="72" y="67" class="sans" font-size="17.5" font-weight="700" letter-spacing="-0.35" fill="{t["ink"]}">{esc(title)}</text>'
-    )
-    cat_y = 35 if owner else 43
-
-    # Subtle monochrome inline tag pills beneath the description
-    tag_parts = []
-    tx = 304
-    for tag in tags:
-        tw = int(round(len(tag) * 5.35 + 12))
-        tag_parts.append(
-            f'<rect x="{tx}" y="70" width="{tw}" height="19" rx="4.5" fill="{t["inset"]}" stroke="{t["border_subtle"]}" stroke-width="0.9"/>'
-            f'<text x="{tx + tw / 2:.1f}" y="82.6" text-anchor="middle" class="mono" font-size="8.6" font-weight="600" fill="{t["ink_secondary"]}">{esc(tag)}</text>'
-        )
-        tx += tw + 5
-
-    # Clean vertical column guides (subtle hairlines align all 3 rows into one crisp table)
-    body = f"""  <defs>
-    <clipPath id="srClip-{theme_name}-{esc(index)}">
-      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="11"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#srClip-{theme_name}-{esc(index)})">
-    <rect x="0" y="0" width="{w}" height="{h}" fill="{t['surface']}"/>
-    <rect x="0" y="24" width="3" height="60" rx="1.5" fill="{accent}"/>
-  </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="11" stroke="{t['border']}" stroke-width="1"/>
-
-  <!-- Column 1: Index + Repo Identity -->
-  <rect x="24" y="42" width="32" height="24" rx="5.5" fill="{t['inset']}" stroke="{t['border_subtle']}" stroke-width="1"/>
-  <text x="40" y="57.5" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="{t['ink_secondary']}">{esc(index)}</text>
-  <text x="72" y="{cat_y}" class="mono" font-size="8.8" font-weight="600" letter-spacing="1.05" fill="{t['ink_muted']}">{esc(category)}</text>
-  {title_block}
-
-  <!-- Column divider 1 -->
-  <line x1="280" y1="22" x2="280" y2="{h - 22}" stroke="{t['border_subtle']}" stroke-width="1"/>
-
-  <!-- Column 2: Summary + Stack tags -->
-  <text x="304" y="38" class="sans" font-size="12.6" fill="{t['ink_secondary']}">{esc(line1)}</text>
-  <text x="304" y="56" class="sans" font-size="12.6" fill="{t['ink_secondary']}">{esc(line2)}</text>
-  {"".join(tag_parts)}
-
-  <!-- Column divider 2 -->
-  <line x1="696" y1="22" x2="696" y2="{h - 22}" stroke="{t['border_subtle']}" stroke-width="1"/>
-
-  <!-- Column 3: Status badge + Action -->
-  <rect x="{badge_x}" y="28" width="{badge_w}" height="21" rx="5" fill="{t['inset']}" stroke="{t['border_subtle']}" stroke-width="1"/>
-  <text x="{badge_x + badge_w / 2:.1f}" y="41.8" text-anchor="middle" class="mono" font-size="9.1" font-weight="600" letter-spacing="0.3" fill="{t['ink_secondary']}">{esc(badge)}</text>
-  <text x="{w - 28}" y="79" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="{t['accent_text']}">Inspect repo →</text>"""
-    return svg_wrap(w, h, body)
-
-
-def render_oss_card(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    w, h = 880, 92
-    body = f"""  <defs>
-    <clipPath id="ossClip-{theme_name}">
-      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="11"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#ossClip-{theme_name})">
-    <rect x="0" y="0" width="{w}" height="{h}" fill="{t['surface']}"/>
-    <rect x="0" y="20" width="3" height="52" rx="1.5" fill="{t['emerald']}"/>
-  </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="11" stroke="{t['border']}" stroke-width="1"/>
-
-  <!-- PR icon badge -->
-  <rect x="24" y="28" width="36" height="36" rx="8" fill="{t['emerald_soft']}" stroke="{t['emerald']}" stroke-width="1" stroke-opacity="0.5"/>
-  <g transform="translate(34, 38)" stroke="{t['emerald']}" stroke-width="1.5" fill="none" stroke-linecap="round">
-    <circle cx="3" cy="3" r="2.2"/>
-    <circle cx="3" cy="13" r="2.2"/>
-    <circle cx="13" cy="13" r="2.2"/>
-    <path d="M 3 5.2 V 10.8 M 13 10.8 V 6 C 13 4.2 11.8 3 10 3 H 8.2"/>
-  </g>
-
-  <!-- Repo + PR title -->
-  <text x="76" y="37" class="mono" font-size="9.2" font-weight="600" letter-spacing="0.9" fill="{t['ink_muted']}">JENKINSCI / JENKINS · PR #28225</text>
-  <text x="76" y="59" class="sans" font-size="14.5" font-weight="700" fill="{t['ink']}">Deduplicate repeated symbol SVGs per response using &lt;template&gt;</text>
-
-  <!-- Right status pill + CTA -->
-  <rect x="752" y="21" width="100" height="21" rx="5" fill="{t['emerald_soft']}" stroke="{t['emerald']}" stroke-width="0.9" stroke-opacity="0.6"/>
-  <circle cx="766" cy="31.5" r="2.7" fill="{t['emerald']}"/>
-  <text x="776" y="34.8" class="mono" font-size="9" font-weight="700" letter-spacing="0.6" fill="{t['emerald']}">OPEN PR</text>
-  <text x="852" y="65" text-anchor="end" class="mono" font-size="10" font-weight="600" fill="{t['accent_text']}">View PR →</text>"""
     return svg_wrap(w, h, body)
 
 
@@ -882,112 +708,6 @@ def render_stats(theme_name: str, metrics: dict[str, Any]) -> str:
     return svg_wrap(w, h, body)
 
 
-def render_experience(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    w, h = 880, 276
-    split_x = 456
-
-    roles = [
-        (True, "DevOps Engineer", "JAN 2026 — PRESENT", "Cerebrone.ai · Remote, USA"),
-        (False, "DevOps Engineer Trainee", "JUL — SEP 2025", "Underpin Services · New Delhi"),
-        (False, "DevOps Engineer Intern", "JAN — JUN 2025", "Qtiminds Pvt. Ltd. · Hyderabad"),
-    ]
-
-    role_parts = []
-    role_parts.append(
-        f'<line x1="34" y1="80" x2="34" y2="220" stroke="{t["border_strong"]}" stroke-width="1.2"/>'
-    )
-    for i, (active, title, period, company) in enumerate(roles):
-        ry = 80 + i * 70
-        if active:
-            role_parts.append(
-                f'<circle cx="34" cy="{ry}" r="8" fill="{t["accent_soft"]}"/>'
-                f'<circle cx="34" cy="{ry}" r="4" fill="{t["accent"]}"/>'
-            )
-            period_color = t["accent_text"]
-        else:
-            role_parts.append(
-                f'<circle cx="34" cy="{ry}" r="4" fill="{t["surface"]}" stroke="{t["border_strong"]}" stroke-width="1.5"/>'
-            )
-            period_color = t["ink_muted"]
-        if i < len(roles) - 1:
-            role_parts.append(
-                f'<line x1="53" y1="{ry + 38}" x2="{split_x - 24}" y2="{ry + 38}" stroke="{t["border_subtle"]}" stroke-width="1"/>'
-            )
-        role_parts.append(
-            f'<text x="53" y="{ry + 4}" class="sans" font-size="14" font-weight="700" fill="{t["ink"]}">{esc(title)}</text>'
-            f'<text x="{split_x - 24}" y="{ry + 3}" text-anchor="end" class="mono" font-size="8.6" font-weight="600" letter-spacing="0.55" fill="{period_color}">{esc(period)}</text>'
-            f'<text x="53" y="{ry + 22.5}" class="mono" font-size="9.8" fill="{t["ink_secondary"]}">{esc(company)}</text>'
-        )
-
-    groups = [
-        ("CLOUD", ["AWS", "EC2", "ECS", "Lambda", "VPC", "S3", "RDS", "SQS"]),
-        ("IAC / CI", ["Terraform", "Terragrunt", "Docker", "Jenkins", "GH Actions"]),
-        ("OBSERVE", ["Prometheus", "Grafana", "CloudWatch", "OpenSearch"]),
-        ("SYSTEMS", ["Go", "Python", "Bash", "Linux", "Nginx", "Java"]),
-        ("WEB / DB", ["TypeScript", "React", "Node.js", "Postgres", "MySQL", "Redis"]),
-    ]
-
-    stack_parts = []
-    sx = split_x + 22
-    label_col = 56
-    max_x = w - 22
-    cursor_y = 60
-    for gi, (label, items) in enumerate(groups):
-        if gi > 0:
-            stack_parts.append(
-                f'<line x1="{sx}" y1="{cursor_y - 11.5}" x2="{max_x}" y2="{cursor_y - 11.5}" stroke="{t["border_subtle"]}" stroke-width="1"/>'
-            )
-        stack_parts.append(
-            f'<text x="{sx}" y="{cursor_y + 12}" class="mono" font-size="8.5" font-weight="700" letter-spacing="0.7" fill="{t["ink_muted"]}">{esc(label)}</text>'
-        )
-        px = sx + label_col
-        row_y = cursor_y
-        for item in items:
-            pw = int(round(len(item) * 5.35 + 11))
-            if px + pw > max_x and px > sx + label_col:
-                px = sx + label_col
-                row_y += 24
-            is_core = item in ("AWS", "Terraform", "Docker", "Go")
-            fill = t["accent_soft"] if is_core else t["pill_bg"]
-            stroke = t["accent_border"] if is_core else t["pill_border"]
-            ink = t["accent_text"] if is_core else t["pill_ink"]
-            stack_parts.append(
-                f'<rect x="{px}" y="{row_y - 1}" width="{pw}" height="21" rx="4.5" fill="{fill}" stroke="{stroke}" stroke-width="0.9"/>'
-                f'<text x="{px + pw / 2:.1f}" y="{row_y + 12.2}" text-anchor="middle" class="mono" font-size="8.6" font-weight="600" fill="{ink}">{esc(item)}</text>'
-            )
-            px += pw + 4
-        cursor_y = row_y + 42
-
-    final_h = max(h, cursor_y + 6)
-    body = f"""  <defs>
-    <clipPath id="expClip-{theme_name}">
-      <rect x="0.5" y="0.5" width="{w - 1}" height="{final_h - 1}" rx="12"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#expClip-{theme_name})">
-    <rect x="0" y="0" width="{w}" height="{final_h}" fill="{t['surface']}"/>
-    <rect x="{split_x}" y="36" width="{w - split_x}" height="{final_h - 36}" fill="{t['inset']}"/>
-  </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{final_h - 1}" rx="12" stroke="{t['border']}" stroke-width="1"/>
-
-  <!-- Top chrome header -->
-  <line x1="0" y1="36" x2="{w}" y2="36" stroke="{t['border_subtle']}" stroke-width="1"/>
-  <text x="28" y="21.5" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.3" fill="{t['ink_secondary']}">EXPERIENCE TIMELINE</text>
-  <text x="{sx}" y="21.5" class="mono" font-size="9.5" font-weight="600" letter-spacing="1.3" fill="{t['ink_secondary']}">CAPABILITY MATRIX</text>
-  <text x="{w - 22}" y="21.5" text-anchor="end" class="mono" font-size="9" letter-spacing="0.8" fill="{t['accent_text']}">■ CORE</text>
-
-  <!-- Center divider -->
-  <line x1="{split_x}" y1="0" x2="{split_x}" y2="{final_h}" stroke="{t['border_subtle']}" stroke-width="1"/>
-
-  <!-- Roles -->
-  {"".join(role_parts)}
-
-  <!-- Capability matrix -->
-  {"".join(stack_parts)}"""
-    return svg_wrap(w, final_h, body)
-
-
 def render_footer(theme_name: str, metrics: dict[str, Any]) -> str:
     t = THEMES[theme_name]
     w, h = 880, 56
@@ -1007,93 +727,23 @@ def write_svg(filename: str, content: str) -> None:
 
 def generate_all(metrics: dict[str, Any]) -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    featured = metrics.get("featured", {})
-
-    dd = featured.get("dockerdash", {})
-    dd_badge = dd.get("release") or (dd.get("pushed_short") or "Active")
-    if dd.get("license"):
-        dd_badge = f"{dd_badge} · {dd['license']}"
-
-    la = featured.get("log_aggregator", {})
-    la_badge = la.get("pushed_short") or "Active"
-    if la.get("license"):
-        la_badge = f"{la_badge} · {la['license']}"
-
-    deci = featured.get("deci-engine", {})
-    deci_stars = int(deci.get("stars", 1))
-    deci_pushed = deci.get("pushed_short") or "May 2025"
-    deci_badge = f"★ {deci_stars} · {deci_pushed}" if deci_stars else deci_pushed
-
-    systems = [
-        (
-            "card-dockerdash",
-            "01",
-            "TERMINAL UI",
-            "",
-            "dockerdash",
-            "Keyboard-driven Docker management dashboard with live",
-            "log streaming, compose workflows, and multi-OS releases.",
-            ["Textual", "Docker", "CLI"],
-            dd_badge,
-            "accent",
-        ),
-        (
-            "card-log-aggregator",
-            "02",
-            "SYSTEMS AGENT",
-            "",
-            "log_aggregator",
-            "Concurrent log shipping daemon with structured parsing,",
-            "offset tracking, dead-letter queue, and graceful shutdown.",
-            ["Elasticsearch", "JSON", "DLQ"],
-            la_badge,
-            "cyan",
-        ),
-        (
-            "card-deci-engine",
-            "03",
-            "ML INFERENCE API",
-            "",
-            "deci-engine",
-            "Flask RESTful API for real-time handwritten digit recognition",
-            "using a TensorFlow CNN trained on MNIST, deployed on EC2.",
-            ["Flask", "TensorFlow", "AWS EC2"],
-            deci_badge,
-            "emerald",
-        ),
-    ]
 
     navs = [
         ("nav-portfolio", "portfolio", "Portfolio", 122),
         ("nav-linkedin", "linkedin", "LinkedIn", 114),
-        ("nav-resume", "resume", "Resume PDF", 130),
         ("nav-x", "x", "@KETAN_POONIA_", 162),
-    ]
-
-    sections = [
-        ("section-work", "01", "SELECTED SYSTEMS", "3 FLAGSHIP REPOSITORIES"),
-        ("section-telemetry", "02", "LIVE TELEMETRY", "AUTO-UPDATED DAILY"),
-        ("section-experience", "03", "EXPERIENCE & STACK", "CAREER TIMELINE · CAPABILITIES"),
-        ("section-oss", "04", "OPEN SOURCE", "UPSTREAM CONTRIBUTION"),
     ]
 
     for theme in ("dark", "light"):
         write_svg(f"hero-{theme}.svg", render_hero(theme, metrics))
+        write_svg(
+            f"section-telemetry-{theme}.svg",
+            render_section_header(theme, "01", "LIVE TELEMETRY", "AUTO-UPDATED DAILY"),
+        )
         write_svg(f"stats-{theme}.svg", render_stats(theme, metrics))
-        write_svg(f"experience-{theme}.svg", render_experience(theme))
-        write_svg(f"oss-jenkins-{theme}.svg", render_oss_card(theme))
         write_svg(f"footer-{theme}.svg", render_footer(theme, metrics))
         for slug, kind, label, nw in navs:
             write_svg(f"{slug}-{theme}.svg", render_nav_pill(theme, kind, label, nw))
-        for slug, num, title, right_meta in sections:
-            write_svg(f"{slug}-{theme}.svg", render_section_header(theme, num, title, right_meta))
-        for slug, idx, cat, owner, title, l1, l2, tags, badge, accent_key in systems:
-            write_svg(
-                f"{slug}-{theme}.svg",
-                render_system_row(
-                    theme, idx, cat, owner, title, l1, l2, tags, badge, accent_key
-                ),
-            )
 
     print(f"Generated {len(list(ASSETS_DIR.glob('*.svg')))} SVG assets in {ASSETS_DIR}")
 
