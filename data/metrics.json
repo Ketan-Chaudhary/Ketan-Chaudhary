@@ -1,14 +1,14 @@
 {
   "username": "Ketan-Chaudhary",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "public_repos_owned": 15,
   "public_repos_forks": 4,
   "public_repos_total": 19,
   "total_stars": 20,
   "total_forks": 3,
-  "contributions_total": 199,
-  "commit_count": 90,
-  "pr_count": 46,
+  "contributions_total": 207,
+  "commit_count": 97,
+  "pr_count": 47,
   "monthly_counts": [
     {
       "ym": "2026-01",
@@ -80,26 +80,26 @@
       "ym": "2026-12",
       "label": "D",
       "month": "DEC 2026",
-      "count": 4
+      "count": 12
     }
   ],
   "languages": [
     {
       "name": "Jupyter Notebook",
       "bytes": 669594,
-      "pct": 46.3,
+      "pct": 45.9,
       "color": "#e07a2f"
     },
     {
       "name": "Python",
-      "bytes": 345692,
-      "pct": 23.9,
+      "bytes": 345332,
+      "pct": 23.7,
       "color": "#3b82f6"
     },
     {
       "name": "Java",
       "bytes": 185596,
-      "pct": 12.8,
+      "pct": 12.7,
       "color": "#c27848"
     },
     {
@@ -111,19 +111,19 @@
     {
       "name": "Go",
       "bytes": 70707,
-      "pct": 4.9,
+      "pct": 4.8,
       "color": "#0ea5e9"
     },
     {
       "name": "JavaScript",
-      "bytes": 13169,
-      "pct": 0.9,
+      "bytes": 20448,
+      "pct": 1.4,
       "color": "#eab308"
     },
     {
       "name": "Other",
-      "bytes": 62784,
-      "pct": 4.3,
+      "bytes": 69541,
+      "pct": 4.8,
       "color": "#6e7781"
     }
   ]
