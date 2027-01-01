@@ -1,6 +1,6 @@
 {
   "username": "Ketan-Chaudhary",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "public_repos_owned": 15,
   "public_repos_forks": 4,
   "public_repos_total": 19,
@@ -10,12 +10,6 @@
   "commit_count": 97,
   "pr_count": 47,
   "monthly_counts": [
-    {
-      "ym": "2026-01",
-      "label": "J",
-      "month": "JAN 2026",
-      "count": 44
-    },
     {
       "ym": "2026-02",
       "label": "F",
@@ -81,6 +75,12 @@
       "label": "D",
       "month": "DEC 2026",
       "count": 12
+    },
+    {
+      "ym": "2027-01",
+      "label": "J",
+      "month": "JAN 2027",
+      "count": 0
     }
   ],
   "languages": [
